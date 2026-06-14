@@ -1,0 +1,293 @@
+### ================================================================
+### RUTAS DE AUTENTICACIÓN
+### BASE URL: /api/v1/auth
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@authBaseUrl = {{baseUrl}}/api/v1/auth
+
+### ================================================================
+### USUARIOS DE PRUEBA
+### ================================================================
+### Usuario normal:
+###   Email: user_dos_uno@gmail.com
+###   Password: clave1234
+###   Rol: usuario
+###
+### Usuario admin:
+###   Email: admin_dos_uno@gmail.com
+###   Password: clave1234
+###   Rol: admin
+### ================================================================
+
+### ================================================================
+### 1. REGISTRO DE USUARIO (POST /register)
+### ================================================================
+
+### 1.1 Registrar usuario normal
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "nuevo_usuario@test.com",
+    "password": "clave1234",
+    "firstName": "Nuevo",
+    "lastName": "Usuario",
+    "rol": "usuario"
+}
+
+### 1.2 Registrar usuario administrador
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "nuevo_admin@test.com",
+    "password": "clave1234",
+    "firstName": "Nuevo",
+    "lastName": "Admin",
+    "rol": "admin"
+}
+
+### 1.3 Registrar solo email y password (mínimo)
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "minimo@test.com",
+    "password": "clave1234"
+}
+
+### 1.4 Registrar sin password (debe fallar con 400)
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "invalido@test.com"
+}
+
+### 1.5 Registrar con email duplicado (debe fallar con 409)
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234",
+    "firstName": "Duplicado"
+}
+
+### ================================================================
+### 2. LOGIN DE USUARIO (POST /login)
+### ================================================================
+
+### 2.1 Login con usuario normal
+# @name loginUser
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### 2.2 Login con usuario administrador
+# @name loginAdmin
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### 2.3 Login con credenciales inválidas (debe fallar con 401)
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "usuario_inexistente@test.com",
+    "password": "password-incorrecta"
+}
+
+### 2.4 Login sin email (debe fallar con 400)
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "password": "clave1234"
+}
+
+### 2.5 Login sin password (debe fallar con 400)
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com"
+}
+
+### ================================================================
+### 3. GUARDAR TOKENS
+### ================================================================
+
+### 3.1 Guardar token de usuario normal
+@userToken = {{loginUser.response.body.data.accessToken}}
+@userRefreshToken = {{loginUser.response.body.data.refreshToken}}
+
+### 3.2 Guardar token de administrador
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@adminRefreshToken = {{loginAdmin.response.body.data.refreshToken}}
+
+### ================================================================
+### 4. PERFIL DE USUARIO (GET /perfil)
+### ================================================================
+
+### 4.1 Ver perfil con usuario normal
+GET {{authBaseUrl}}/perfil
+Authorization: Bearer {{userToken}}
+
+### 4.2 Ver perfil con administrador
+GET {{authBaseUrl}}/perfil
+Authorization: Bearer {{adminToken}}
+
+### 4.3 Ver perfil sin token (debe fallar con 401)
+GET {{authBaseUrl}}/perfil
+
+### 4.4 Ver perfil con token inválido (debe fallar con 401)
+GET {{authBaseUrl}}/perfil
+Authorization: Bearer token-invalido-123
+
+### ================================================================
+### 5. REFRESCAR TOKEN (POST /refresh)
+### ================================================================
+
+### 5.1 Refrescar token de usuario normal
+POST {{authBaseUrl}}/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "{{userRefreshToken}}"
+}
+
+### 5.2 Refrescar token de administrador
+POST {{authBaseUrl}}/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "{{adminRefreshToken}}"
+}
+
+### 5.3 Refrescar sin enviar refreshToken (debe fallar con 400)
+POST {{authBaseUrl}}/refresh
+Content-Type: application/json
+
+{}
+
+### 5.4 Refrescar con refreshToken inválido (debe fallar con 401)
+POST {{authBaseUrl}}/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "token-invalido-123"
+}
+
+### ================================================================
+### 6. LOGOUT (POST /logout)
+### ================================================================
+
+### 6.1 Logout con usuario normal
+POST {{authBaseUrl}}/logout
+Content-Type: application/json
+
+{
+    "refreshToken": "{{userRefreshToken}}"
+}
+
+### 6.2 Logout con administrador
+POST {{authBaseUrl}}/logout
+Content-Type: application/json
+
+{
+    "refreshToken": "{{adminRefreshToken}}"
+}
+
+### 6.3 Logout sin refreshToken (cierra sesión igual)
+POST {{authBaseUrl}}/logout
+Content-Type: application/json
+
+{}
+
+### ================================================================
+### 7. RESPUESTAS ESPERADAS
+### ================================================================
+
+### Respuesta exitosa POST /register (201):
+# {
+#   "success": true,
+#   "message": "Usuario creado exitosamente",
+#   "data": { "userId": "...", "email": "...", "rol": "..." }
+# }
+
+### Respuesta exitosa POST /login (200):
+# {
+#   "success": true,
+#   "message": "Login exitoso",
+#   "data": {
+#     "accessToken": "eyJ...",
+#     "refreshToken": "eyJ...",
+#     "expiresIn": 300,
+#     "user": {
+#       "id": "08bcf2f2-6cc4-4036-b436-c0b71e40818a",
+#       "username": "user_dos_uno",
+#       "email": "user_dos_uno@gmail.com",
+#       "name": "User DosUno",
+#       "roles": ["usuario"]
+#     }
+#   }
+# }
+
+### Respuesta exitosa GET /perfil (200):
+# {
+#   "success": true,
+#   "data": {
+#     "id": "08bcf2f2-6cc4-4036-b436-c0b71e40818a",
+#     "username": "user_dos_uno",
+#     "email": "user_dos_uno@gmail.com",
+#     "name": "User DosUno",
+#     "givenName": "User",
+#     "familyName": "DosUno",
+#     "emailVerified": false,
+#     "roles": ["usuario"]
+#   }
+# }
+
+### Respuesta exitosa POST /refresh (200):
+# {
+#   "success": true,
+#   "data": {
+#     "accessToken": "eyJ...",
+#     "expiresIn": 300
+#   }
+# }
+
+### Respuesta exitosa POST /logout (200):
+# {
+#   "success": true,
+#   "message": "Sesión cerrada exitosamente"
+# }
+
+### Error 400 (Bad Request):
+# {
+#   "success": false,
+#   "message": "Faltan campos requeridos: email y password son obligatorios"
+# }
+
+### Error 401 (Unauthorized):
+# {
+#   "success": false,
+#   "message": "Credenciales inválidas"
+# }
+
+### Error 409 (Conflict):
+# {
+#   "success": false,
+#   "message": "El email ya está registrado"
+# }

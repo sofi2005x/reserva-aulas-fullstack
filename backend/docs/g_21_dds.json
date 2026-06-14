@@ -1,0 +1,1045 @@
+{
+  "info": {
+    "_postman_id": "64fea8c6-ef14-42b5-a83d-5360c6fbea2e",
+    "name": "DDS 2026 - Reservas de Aulas",
+    "description": "Colección completa para probar la API del sistema de reservas de aulas.\n\n**Cómo usar:**\n1. Ejecutar 'Login usuario' o 'Login admin' primero\n2. Copiar el accessToken de la respuesta\n3. En cada carpeta hay un request de login ya configurado\n4. Los requests protegidos ya tienen Bearer Token configurado (reemplazar con el tuyo)\n\n**Usuarios de prueba:**\n- Admin:   user_admin@gmail.com / clave1234\n- Usuario: user_dos_uno@gmail.com / clave1234",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54312922",
+    "_collection_link": "https://go.postman.co/collection/54312922-64fea8c6-ef14-42b5-a83d-5360c6fbea2e?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "1 - AUTH",
+      "item": [
+        {
+          "name": "Login (usuario común)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Este código va en POST-RESPONSE del request LOGIN",
+                  "const json = pm.response.json();",
+                  "",
+                  "if (json.success && json.data && json.data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "    console.log(\"✅ Token guardado correctamente\");",
+                  "    console.log(\"Token:\", pm.collectionVariables.get('accessToken'));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user_dos_uno@gmail.com\",\n    \"password\": \"clave1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Inicia sesión como usuario común. El script de Test guarda el accessToken automáticamente."
+          },
+          "response": []
+        },
+        {
+          "name": "Login (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Este código va en POST-RESPONSE del request LOGIN",
+                  "const json = pm.response.json();",
+                  "",
+                  "if (json.success && json.data && json.data.accessToken) {",
+                  "    pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "    pm.collectionVariables.set('refreshToken', json.data.refreshToken);",
+                  "    console.log(\"✅ Token guardado correctamente\");",
+                  "    console.log(\"Token:\", pm.collectionVariables.get('accessToken'));",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin_dos_uno@gmail.com\",\n    \"password\": \"clave1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Inicia sesión como administrador."
+          },
+          "response": []
+        },
+        {
+          "name": "Login inválido (para probar error 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"user_dos_uno@gmail.com\",\n    \"password\": \"contrasenaMala\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Debe responder 401 con mensaje de error."
+          },
+          "response": []
+        },
+        {
+          "name": "Perfil (ruta protegida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/auth/perfil",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "perfil"
+              ]
+            },
+            "description": "Devuelve los datos del usuario autenticado extraídos del JWT."
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token (debe dar 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/auth/perfil",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "perfil"
+              ]
+            },
+            "description": "Request sin Bearer Token. Debe responder 401."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Usuario",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"email\": \"nuevo_usuario@test.com\",\r\n    \"password\": \"clave1234\",\r\n    \"firstName\": \"Nuevo\",\r\n    \"lastName\": \"Usuario\",\r\n    \"rol\": \"usuario\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "Crear Usuario",
+              "host": [
+                "Crear Usuario"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints de autenticación. Ejecutar login primero y copiar el accessToken."
+    },
+    {
+      "name": "2 - AULAS",
+      "item": [
+        {
+          "name": "Listar aulas",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/aulas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "aulas"
+              ]
+            },
+            "description": "Devuelve todas las aulas disponibles."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener aula por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/aulas/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "aulas",
+                "1"
+              ]
+            },
+            "description": "Devuelve el detalle del aula con ID 1."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear aula (solo admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Laboratorio C1\",\n    \"ubicacion\": \"Ed. Central - Piso 3\",\n    \"capacidad\": 30,\n    \"recursos\": [\"computadoras\", \"proyector\"],\n    \"activa\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/aulas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "aulas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar aula",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"capacidad\": 50,\n    \"activa\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/aulas/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "aulas",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints de aulas. Requieren autenticación."
+    },
+    {
+      "name": "3 - RESERVAS",
+      "item": [
+        {
+          "name": "Listar reservas (sin filtros)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Devuelve todas las reservas."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar reservas (con filtros)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas?estado=pendiente&page=1&limit=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "pendiente",
+                  "description": "pendiente | aprobada | cancelada | rechazada"
+                },
+                {
+                  "key": "fecha",
+                  "value": "",
+                  "description": "Formato YYYY-MM-DD",
+                  "disabled": true
+                },
+                {
+                  "key": "aulaId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "",
+                  "description": "campo para ordenar",
+                  "disabled": true
+                },
+                {
+                  "key": "order",
+                  "value": "",
+                  "description": "ASC o DESC",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Filtra por estado=pendiente. Activar/desactivar los otros query params según necesidad."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener reserva por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener reserva inexistente (debe dar 404)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/99999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "99999"
+              ]
+            },
+            "description": "ID que no existe. Debe responder 404."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reserva (válida)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"aulaId\": 1,\n    \"fecha\": \"2026-08-15\",\n    \"horaInicio\": \"09:00\",\n    \"horaFin\": \"11:00\",\n    \"cantidadPersonas\": 20,\n    \"motivo\": \"Clase de consulta DDS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Crea una reserva válida. Debe responder 201."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reserva (capacidad insuficiente - debe dar 400)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"aulaId\": 1,\n    \"fecha\": \"2026-08-20\",\n    \"horaInicio\": \"09:00\",\n    \"horaFin\": \"11:00\",\n    \"cantidadPersonas\": 9999,\n    \"motivo\": \"Test capacidad\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "9999 personas supera cualquier capacidad. Debe responder 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear reserva (horario inválido - debe dar 400)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"aulaId\": 1,\n    \"fecha\": \"2026-08-20\",\n    \"horaInicio\": \"11:00\",\n    \"horaFin\": \"09:00\",\n    \"cantidadPersonas\": 10,\n    \"motivo\": \"Test horario inválido\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "horaInicio > horaFin. Debe responder 400."
+          },
+          "response": []
+        },
+        {
+          "name": "Editar reserva",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"fecha\": \"2026-08-16\",\n    \"horaInicio\": \"10:00\",\n    \"horaFin\": \"12:00\",\n    \"cantidadPersonas\": 25,\n    \"motivo\": \"Clase de consulta modificada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar reserva",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1/cancelar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1",
+                "cancelar"
+              ]
+            },
+            "description": "Cualquier usuario autenticado puede cancelar sus propias reservas."
+          },
+          "response": []
+        },
+        {
+          "name": "Aprobar reserva (solo admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1/aprobar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1",
+                "aprobar"
+              ]
+            },
+            "description": "Solo admin puede aprobar. Con token de usuario debe dar 403."
+          },
+          "response": []
+        },
+        {
+          "name": "Aprobar con token de usuario (debe dar 403)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1/aprobar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1",
+                "aprobar"
+              ]
+            },
+            "description": "Ejecutar este request DESPUÉS de hacer login como usuario común (no admin). Debe responder 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "Rechazar reserva (solo admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas/1/rechazar",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas",
+                "1",
+                "rechazar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sin token (debe dar 401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "reservas"
+              ]
+            },
+            "description": "Sin header Authorization. Debe responder 401."
+          },
+          "response": []
+        }
+      ],
+      "description": "Endpoints de reservas. Casos exitosos y de error."
+    },
+    {
+      "name": "4 - HISTORIAL",
+      "item": [
+        {
+          "name": "Listar historial completo",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/historial-reservas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "historial-reservas"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial de reserva específica",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/api/v1/historial-reservas/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "api",
+                "v1",
+                "historial-reservas",
+                "1"
+              ]
+            },
+            "description": "Historial de cambios de la reserva con ID 1."
+          },
+          "response": []
+        }
+      ],
+      "description": "Historial de cambios de reservas."
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Se llena automáticamente al ejecutar cualquier request de Login"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "description": "Se llena automáticamente al ejecutar cualquier request de Login"
+    }
+  ]
+}

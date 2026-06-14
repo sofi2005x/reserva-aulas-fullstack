@@ -1,0 +1,135 @@
+### ================================================================
+### RUTAS DE PRUEBA DE AUTENTICACIÓN (testAuthRoutes)
+### BASE URL: /api/v1/auth
+### ================================================================
+### 
+### Estas rutas son para probar los diferentes niveles de autenticación
+### y autorización:
+###   - Ruta pública: sin token
+###   - Ruta autenticada: cualquier usuario logueado
+###   - Ruta usuario: solo rol 'usuario' o 'admin'
+###   - Ruta admin: solo rol 'admin'
+###   - Ruta multi-rol: roles 'usuario' o 'admin'
+###
+### USUARIOS POR DEFECTO:
+###   Usuario normal: user_dos_uno@gmail.com / clave1234
+###   Administrador:  admin_dos_uno@gmail.com / clave1234
+###
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@authBaseUrl = {{baseUrl}}/api/v1/auth
+
+
+###
+POST {{authBaseUrl}}/register
+Content-Type: application/json
+{
+    "email": "usuario@ejemplo.com",
+    "password": "contraseña123",
+    "firstName": "Nombre",
+    "lastName": "Apellido",
+    "rol": "usuario"
+}
+
+
+### ================================================================
+### 0. LOGIN PARA OBTENER TOKENS
+### ================================================================
+
+### 0.1 Login con usuario normal
+# @name loginUser
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### 0.2 Login con administrador
+# @name loginAdmin
+POST {{authBaseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### 0.3 Guardar tokens
+@userToken = {{loginUser.response.body.data.accessToken}}
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+
+### ================================================================
+### 1. RUTAS PÚBLICAS (no requieren token)
+### ================================================================
+
+### 1.1 Ruta pública - mensaje de bienvenida
+GET {{authBaseUrl}}/publico
+
+### 1.2 Info del sistema de autenticación
+GET {{authBaseUrl}}/info
+
+### ================================================================
+### 2. RUTAS PROTEGIDAS (requieren token, cualquier rol)
+### ================================================================
+
+### 2.1 Ruta autenticado con usuario normal
+GET {{authBaseUrl}}/autenticado
+Authorization: Bearer {{userToken}}
+
+### 2.2 Ruta autenticado con administrador
+GET {{authBaseUrl}}/autenticado
+Authorization: Bearer {{adminToken}}
+
+### 2.3 Ruta autenticado sin token (debe fallar con 401)
+GET {{authBaseUrl}}/autenticado
+
+### ================================================================
+### 3. RUTAS PARA ROL 'USUARIO' (usuario o admin)
+### ================================================================
+
+### 3.1 Ruta usuario con usuario normal (debe funcionar)
+GET {{authBaseUrl}}/usuario
+Authorization: Bearer {{userToken}}
+
+### 3.2 Ruta usuario con administrador (debe funcionar - admin también)
+GET {{authBaseUrl}}/usuario
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 4. RUTAS PARA ROL 'ADMIN' (solo admin)
+### ================================================================
+
+### 4.1 Ruta admin con administrador (debe funcionar)
+GET {{authBaseUrl}}/admin
+Authorization: Bearer {{adminToken}}
+
+### 4.2 Ruta admin con usuario normal (debe fallar con 403)
+GET {{authBaseUrl}}/admin
+Authorization: Bearer {{userToken}}
+
+### ================================================================
+### 5. RUTAS MULTI-ROL (usuario o admin)
+### ================================================================
+
+### 5.1 Ruta multi-rol con usuario normal (debe funcionar)
+GET {{authBaseUrl}}/multi-rol
+Authorization: Bearer {{userToken}}
+
+### 5.2 Ruta multi-rol con administrador (debe funcionar)
+GET {{authBaseUrl}}/multi-rol
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 6. RUTA PERFIL (cualquier usuario autenticado)
+### ================================================================
+
+### 6.1 Perfil con usuario normal
+GET {{authBaseUrl}}/perfil
+Authorization: Bearer {{userToken}}
+
+### 6.2 Perfil con administrador
+GET {{authBaseUrl}}/perfil
+Authorization: Bearer {{adminToken}}

@@ -1,0 +1,124 @@
+/* components/AulaSelect/AulaSelect.module.css */
+.container {
+  margin-bottom: 1.5rem;
+}
+
+.label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 1rem;
+  transition: border-color 0.3s;
+}
+
+.select:focus {
+  outline: none;
+  border-color: #4CAF50;
+}
+
+.selectError {
+  border-color: #f44336;
+}
+
+.error {
+  color: #f44336;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.aulaInfo {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  border-left: 4px solid #4CAF50;
+}
+
+.aulaInfo h4 {
+  margin: 0 0 0.5rem 0;
+  color: #333;
+}
+
+.aulaInfo p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+}
+
+.aulaInfo ul {
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0;
+}
+
+.aulaInfo li {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+/*
+.container {
+    margin-bottom: 1rem;
+    width: 100%;
+}
+
+.label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #d3d3d3;
+}
+
+.select {
+    width: 100%;
+    padding: 0.6rem;
+    background-color: #2a2b3a;
+    border: 1px solid #3a3b4a;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.select:hover:not(:disabled) {
+    border-color: #ffeba7;
+}
+
+.select:focus {
+    outline: none;
+    border-color: #ffeba7;
+    box-shadow: 0 0 0 2px rgba(255, 235, 167, 0.2);
+}
+
+.select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.selectError {
+    border-color: #dc3545;
+}
+
+.error {
+    display: block;
+    color: #dc3545;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+
+.loading {
+    display: block;
+    color: #888;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+}
+    */

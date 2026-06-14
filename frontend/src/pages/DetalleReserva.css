@@ -1,0 +1,317 @@
+/* Estilos adaptados de Home */
+
+.detalleContainer {
+  max-width: 900px;
+  margin: 24px auto;
+  padding: 24px;
+  background: #2a2b38;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: #d3d3d3;
+  width: 90%;
+}
+
+.detalleHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #1f2029;
+  padding-bottom: 16px;
+}
+
+.detalleHeader h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #ffeba7;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.detalleActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.9em 1.5em;
+  border: none;
+  border-radius: 6px;
+  background-color: #ffeba7;
+  color: #5e6681;
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 24px 0 rgba(255, 235, 167, 0.2);
+  text-decoration: none;
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+.backLink:hover {
+  background-color: #5e6681;
+  color: #ffeba7;
+  box-shadow: 0 12px 32px 0 rgba(16, 39, 112, 0.3);
+  transform: translateY(-3px);
+}
+
+.cancelButton {
+  padding: 0.9em 1.5em;
+  border: none;
+  border-radius: 6px;
+  background-color: #ff4444;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 24px 0 rgba(255, 68, 68, 0.3);
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancelButton:hover {
+  background-color: #cc0000;
+  color: #ffffff;
+  box-shadow: 0 12px 32px 0 rgba(204, 0, 0, 0.4);
+  transform: translateY(-3px);
+}
+
+.detalleMessage,
+.detalleError {
+  padding: 16px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.detalleMessage {
+  background: #1f2029;
+  color: #ffeba7;
+  border: 1px solid #ffeba7;
+}
+
+.detalleError {
+  background: #3c2c2c;
+  color: #ff9999;
+  border: 1px solid #ff9999;
+}
+
+.detalleCard {
+  display: grid;
+  gap: 14px;
+}
+
+.detalleRow {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid #3a3b4a;
+  border-radius: 10px;
+  background: #1f2029;
+  transition: all 0.3s ease;
+}
+
+.detalleRow:hover {
+  border-color: #ffeba7;
+  box-shadow: 0 0 10px rgba(255, 235, 167, 0.1);
+}
+
+.detalleLabel {
+  font-weight: 700;
+  color: #ffeba7;
+  font-size: 0.9rem;
+}
+
+/* Estilos para el historial - adaptados al formato existente */
+.historialCard {
+  margin-top: 30px;
+  border-top: 2px solid #1f2029;
+  padding-top: 20px;
+}
+
+.historialCard h2 {
+  color: #ffeba7;
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.historialTimeline {
+  position: relative;
+  padding-left: 20px;
+}
+
+.historialItem {
+  position: relative;
+  margin-bottom: 24px;
+  display: flex;
+}
+
+.historialTimelineLine {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  bottom: -24px;
+  width: 2px;
+  background: #3a3b4a;
+}
+
+.historialItem:last-child .historialTimelineLine {
+  display: none;
+}
+
+.historialItem::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffeba7;
+  z-index: 1;
+  box-shadow: 0 0 8px rgba(255, 235, 167, 0.5);
+}
+
+.historialContent {
+  flex: 1;
+  padding-left: 20px;
+}
+
+.historialHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.historialBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  color: #1a1a2e;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background-color: #ffeba7;
+}
+
+.historialFecha {
+  color: #a0a0b0;
+  font-size: 0.85rem;
+}
+
+.historialBody {
+  background: #1f2029;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid #3a3b4a;
+  transition: all 0.3s ease;
+}
+
+.historialBody:hover {
+  border-color: #ffeba7;
+  box-shadow: 0 0 10px rgba(255, 235, 167, 0.1);
+}
+
+.historialCambio {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cambioItem {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.cambioLabel {
+  font-weight: 700;
+  color: #ffeba7;
+  font-size: 0.85rem;
+}
+
+.valorAnterior {
+  color: #ff9999;
+  text-decoration: line-through;
+  font-weight: 500;
+}
+
+.valorNuevo {
+  color: #90ee90;
+  font-weight: 500;
+}
+
+.historialExtra {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #3a3b4a;
+  color: #a0a0b0;
+  font-size: 0.8rem;
+}
+
+.historialExtra small {
+  font-size: 0.8rem;
+}
+
+.historialVacio {
+  text-align: center;
+  padding: 40px;
+  background: #1f2029;
+  border: 1px solid #3a3b4a;
+  border-radius: 10px;
+  color: #a0a0b0;
+  font-size: 0.95rem;
+}
+
+/* Estado badges - adaptados al tema */
+.estadoBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.estado-pendiente {
+  background: #ffc107;
+  color: #1a1a2e;
+}
+
+.estado-aprobada {
+  background: #28a745;
+  color: white;
+}
+
+.estado-rechazada {
+  background: #dc3545;
+  color: white;
+}
+
+.estado-cancelada {
+  background: #6c757d;
+  color: white;
+}

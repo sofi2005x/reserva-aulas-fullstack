@@ -1,0 +1,245 @@
+### ================================================================
+### CRUD DE HISTORIAL DE RESERVAS
+### BASE URL: /api/v1/historial-reservas
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@historialBaseUrl = {{baseUrl}}/api/v1/historial-reservas
+
+### ================================================================
+### AUTENTICACIÓN PREVIA
+### ================================================================
+
+### Login con usuario ADMIN
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Login con usuario NORMAL
+# @name loginUser
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Guardar tokens
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@userToken = {{loginUser.response.body.data.accessToken}}
+
+### ================================================================
+### 1. OBTENER TODOS LOS REGISTROS (GET)
+### ================================================================
+
+### 1.1 Listar todo el historial (admin)
+GET {{historialBaseUrl}}/reserva/6
+Authorization: Bearer {{adminToken}}
+
+### 1.2 Listar todo el historial (usuario normal)
+GET {{historialBaseUrl}}
+Authorization: Bearer {{userToken}}
+
+### 1.3 Sin token (debe fallar con 401)
+GET {{historialBaseUrl}}/
+
+### ================================================================
+### 2. OBTENER HISTORIAL POR ID (GET)
+### ================================================================
+
+### 2.1 Obtener registro con ID 1
+GET {{historialBaseUrl}}/1
+Authorization: Bearer {{adminToken}}
+
+### 2.2 Obtener registro con ID 2
+GET {{historialBaseUrl}}/2
+Authorization: Bearer {{userToken}}
+
+### 2.3 Obtener registro inexistente (debe fallar con 404)
+GET {{historialBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+
+### ================================================================
+### 4. CREAR REGISTRO DE HISTORIAL (POST)
+### ================================================================
+
+### 4.1 Crear registro de creación (admin)
+POST {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "reservaId": 1,
+    "accion": "creacion",
+    "valorAnterior": null,
+    "valorNuevo": "pendiente"
+}
+
+### 4.2 Crear registro de aprobación (admin)
+POST {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "reservaId": 1,
+    "accion": "aprobacion",
+    "valorAnterior": "pendiente",
+    "valorNuevo": "aprobada"
+}
+
+### 4.3 Crear registro de cancelación (usuario normal)
+POST {{historialBaseUrl}}/reserva/2
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "reservaId": 2,
+    "accion": "cancelacion",
+    "valorAnterior": "pendiente",
+    "valorNuevo": "cancelada"
+}
+
+### 4.4 Crear registro de edición
+POST {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "reservaId": 4,
+    "accion": "edicion",
+    "valorAnterior": "pendiente",
+    "valorNuevo": "pendiente"
+}
+
+### 4.5 Crear registro de rechazo
+POST {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "reservaId": 3,
+    "accion": "rechazo",
+    "valorAnterior": "pendiente",
+    "valorNuevo": "rechazada"
+}
+
+### 4.6 Crear sin campos obligatorios (debe fallar)
+POST {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "accion": "creacion"
+}
+
+### ================================================================
+### 5. ACTUALIZAR REGISTRO DE HISTORIAL (PUT)
+### ================================================================
+
+### 5.1 Actualizar registro existente
+PUT {{historialBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "valorNuevo": "aprobada"
+}
+
+### 5.2 Actualizar registro inexistente (debe fallar)
+PUT {{historialBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "valorNuevo": "cancelada"
+}
+
+### 5.3 Actualizar con usuario normal (debe fallar)
+PUT {{historialBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "valorNuevo": "rechazada"
+}
+
+### ================================================================
+### 6. ELIMINAR REGISTRO DE HISTORIAL (DELETE)
+### ================================================================
+
+### 6.1 Eliminar registro existente
+DELETE {{historialBaseUrl}}/10
+Authorization: Bearer {{adminToken}}
+
+### 6.2 Eliminar registro inexistente (debe fallar)
+DELETE {{historialBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+### 6.3 Eliminar con usuario normal (debe fallar)
+DELETE {{historialBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+
+### ================================================================
+### 7. VERIFICAR RESPUESTAS ESPERADAS
+### ================================================================
+
+### Respuesta exitosa GET / (200):
+# {
+#   "success": true,
+#   "data": [...],
+#   "cantidad": 5
+# }
+
+### Respuesta exitosa GET /:id (200):
+# {
+#   "success": true,
+#   "data": { "id": 1, "reservaId": 1, "usuarioId": "...", "accion": "creacion", ... }
+# }
+
+### Respuesta exitosa POST / (201):
+# {
+#   "success": true,
+#   "message": "Historial Reserva creado correctamente",
+#   "data": { "id": 10, ... }
+# }
+
+### Respuesta exitosa PUT /:id (200):
+# {
+#   "success": true,
+#   "message": "Historial Reserva actualizado correctamente",
+#   "data": { ... }
+# }
+
+### Respuesta exitosa DELETE /:id (200):
+# {
+#   "success": true,
+#   "message": "Historial Reserva eliminado correctamente"
+# }
+
+### Error 401 (No autenticado):
+# {
+#   "success": false,
+#   "message": "Token no proporcionado"
+# }
+
+### Error 403 (Sin permisos):
+# {
+#   "success": false,
+#   "message": "No autorizado - Rol insuficiente"
+# }
+
+### Error 404 (No encontrado):
+# {
+#   "success": false,
+#   "message": "Historial no encontrado"
+# }
+
+GET {{historialBaseUrl}}/reserva/1
+Authorization: Bearer {{adminToken}}

@@ -1,0 +1,381 @@
+### ================================================================
+### CRUD DE RESERVAS
+### BASE URL: /api/v1/reservas
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@reservasBaseUrl = {{baseUrl}}/api/v1/reservas
+
+### ================================================================
+### AUTENTICACIÓN PREVIA
+### ================================================================
+
+### Login con usuario ADMIN
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Login con usuario NORMAL
+# @name loginUser
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Guardar tokens
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@userToken = {{loginUser.response.body.data.accessToken}}
+
+### ================================================================
+### 1. OBTENER TODAS LAS RESERVAS (GET)
+### ================================================================
+
+### 1.1 Listar todas las reservas (admin)
+GET {{reservasBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+
+### 1.2 Listar todas las reservas (usuario normal)
+GET {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+
+### 1.3 Sin token (debe fallar con 401)
+GET {{reservasBaseUrl}}/
+
+### ================================================================
+### 2. FILTRAR RESERVAS (GET con query params)
+### ================================================================
+
+### 2.1 Filtrar por estado (pendiente)
+GET {{reservasBaseUrl}}/?estado=pendiente
+Authorization: Bearer {{adminToken}}
+
+### 2.2 Filtrar por estado (aprobada)
+GET {{reservasBaseUrl}}/?estado=aprobada
+Authorization: Bearer {{adminToken}}
+
+### 2.3 Filtrar por aulaId (aula 1)
+GET {{reservasBaseUrl}}/?aulaId=1
+Authorization: Bearer {{adminToken}}
+
+### 2.4 Buscar por texto en observaciones
+GET {{reservasBaseUrl}}/?search=clase
+Authorization: Bearer {{adminToken}}
+
+### 2.5 Paginación (página 1, 5 items)
+GET {{reservasBaseUrl}}/?page=1&limit=5&search=clase
+Authorization: Bearer {{adminToken}}
+
+### 2.6 Ordenar por fecha (descendente)
+GET {{reservasBaseUrl}}/?sortBy=fechaInicio&order=DESC
+Authorization: Bearer {{adminToken}}
+
+### 2.7 Múltiples filtros combinados
+GET {{reservasBaseUrl}}/?estado=aprobada&aulaId=1&page=1&limit=10
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 3. OBTENER RESERVA POR ID (GET)
+### ================================================================
+
+### 3.1 Obtener reserva con ID 1 
+GET {{reservasBaseUrl}}/1
+Authorization: Bearer {{adminToken}}
+
+### 3.2 Obtener reserva inexistente (debe fallar con 404)
+GET {{reservasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 4. CREAR RESERVA (POST)
+### ================================================================
+
+### 4.1 Crear reserva válida (usuario normal)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T09:00:00",
+    "fechaFin": "2026-06-20T11:00:00",
+    "cantidadPersonas": 25,
+    "motivo": "Clase de programación avanzada",
+    "observaciones": "Se necesita proyector y pizarra"
+}
+
+### 4.2 Crear reserva con cantidad que excede capacidad (debe fallar)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T09:00:00",
+    "fechaFin": "2026-06-20T11:00:00",
+    "cantidadPersonas": 50,
+    "motivo": "Clase con muchos alumnos",
+    "observaciones": "Excede capacidad del aula"
+}
+
+### 4.3 Crear reserva con fecha inválida (fechaFin <= fechaInicio)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T11:00:00",
+    "fechaFin": "2026-06-20T09:00:00",
+    "cantidadPersonas": 20,
+    "motivo": "Fecha inválida",
+    "observaciones": "La fecha de fin es anterior"
+}
+
+### 4.4 Crear reserva sin aula (debe fallar)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "fechaInicio": "2026-06-20T09:00:00",
+    "fechaFin": "2026-06-20T11:00:00",
+    "cantidadPersonas": 15,
+    "motivo": "Sin aula asignada",
+    "observaciones": "Falta el campo aulaId"
+}
+
+### 4.5 Crear reserva sin motivo (debe fallar)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T09:00:00",
+    "fechaFin": "2026-06-20T11:00:00",
+    "cantidadPersonas": 20,
+    "observaciones": "Falta el motivo"
+}
+
+### 4.6 Crear reserva sin cantidadPersonas (debe fallar)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T09:00:00",
+    "fechaFin": "2026-06-20T11:00:00",
+    "motivo": "Clase de prueba",
+    "observaciones": "Falta la cantidad de personas"
+}
+
+### 4.7 Crear reserva con horario fuera del laboral (antes 08:00)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T07:00:00",
+    "fechaFin": "2026-06-20T09:00:00",
+    "cantidadPersonas": 20,
+    "motivo": "Clase temprana",
+    "observaciones": "Horario no permitido"
+}
+
+### 4.8 Crear reserva con horario fuera del laboral (después 22:00)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T22:00:00",
+    "fechaFin": "2026-06-20T23:00:00",
+    "cantidadPersonas": 20,
+    "motivo": "Clase nocturna",
+    "observaciones": "Horario no permitido"
+}
+
+### 4.9 Crear reserva con horario de fin a las 22:00 (válido)
+POST {{reservasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "aulaId": 1,
+    "fechaInicio": "2026-06-20T20:00:00",
+    "fechaFin": "2026-06-20T22:00:00",
+    "cantidadPersonas": 20,
+    "motivo": "Clase vespertina",
+    "observaciones": "Horario permitido hasta 22:00"
+}
+
+### ================================================================
+### 5. ACTUALIZAR RESERVA (PUT)
+### ================================================================
+
+### 5.1 Actualizar reserva propia (usuario normal)
+PUT {{reservasBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "observaciones": "Clase de programación avanzada - Actualizada"
+}
+
+### 5.2 Actualizar reserva de otro usuario (admin puede)
+PUT {{reservasBaseUrl}}/2
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "observaciones": "Modificado por admin"
+}
+
+### 5.3 Actualizar reserva inexistente (debe fallar)
+PUT {{reservasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "observaciones": "No existe"
+}
+
+### ================================================================
+### 6. CANCELAR RESERVA (PATCH)
+### ================================================================
+
+### 6.1 Cancelar reserva propia (usuario normal)
+PATCH {{reservasBaseUrl}}/1/cancelar
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{}
+
+### 6.2 Cancelar reserva de otro (admin puede)
+PATCH {{reservasBaseUrl}}/2/cancelar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### 6.3 Cancelar reserva ya cancelada (debe fallar)
+PATCH {{reservasBaseUrl}}/5/cancelar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### ================================================================
+### 7. APROBAR RESERVA (PATCH) - Solo admin
+### ================================================================
+
+### 7.1 Aprobar reserva pendiente
+PATCH {{reservasBaseUrl}}/3/aprobar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### 7.2 Aprobar con usuario normal (debe fallar con 403)
+PATCH {{reservasBaseUrl}}/3/aprobar
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{}
+
+### ================================================================
+### 8. RECHAZAR RESERVA (PATCH) - Solo admin
+### ================================================================
+
+### 8.1 Rechazar reserva pendiente
+PATCH {{reservasBaseUrl}}/4/rechazar
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{}
+
+### 8.2 Rechazar con usuario normal (debe fallar con 403)
+PATCH {{reservasBaseUrl}}/4/rechazar
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{}
+
+### ================================================================
+### 9. ELIMINAR RESERVA (DELETE) - Solo admin
+### ================================================================
+
+### 9.1 Eliminar reserva existente (admin)
+DELETE {{reservasBaseUrl}}/10
+Authorization: Bearer {{adminToken}}
+
+### 9.2 Eliminar con usuario normal (debe fallar con 403)
+DELETE {{reservasBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+
+### 9.3 Eliminar reserva inexistente (debe fallar con 404)
+DELETE {{reservasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 10. VERIFICAR RESPUESTAS ESPERADAS
+### ================================================================
+
+### Respuesta exitosa GET / (200):
+# {
+#   "success": true,
+#   "data": [...],
+#   "cantidad": 5,
+#   "page": 1,
+#   "totalPages": 2,
+#   "totalItems": 10
+# }
+
+### Respuesta exitosa GET /:id (200):
+# {
+#   "success": true,
+#   "data": { "id": 1, "aulaId": 1, "usuarioId": "...", "estado": "pendiente", ... }
+# }
+
+### Respuesta exitosa POST / (201):
+# {
+#   "success": true,
+#   "message": "Reserva creada exitosamente",
+#   "data": { "id": 11, ... }
+# }
+
+### Respuesta exitosa PATCH /:id/aprobar (200):
+# {
+#   "success": true,
+#   "message": "Reserva aprobada correctamente",
+#   "data": { ... }
+# }
+
+### Error 400 (Validación):
+# {
+#   "success": false,
+#   "message": "La fecha de fin debe ser posterior a la fecha de inicio"
+# }
+
+### Error 403 (Sin permisos):
+# {
+#   "success": false,
+#   "message": "No autorizado - Solo administradores"
+# }
+
+### Error 404 (No encontrado):
+# {
+#   "success": false,
+#   "message": "Reserva no encontrada"
+# }

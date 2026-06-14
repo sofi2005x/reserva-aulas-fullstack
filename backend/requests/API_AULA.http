@@ -1,0 +1,320 @@
+### ================================================================
+### CRUD DE AULAS
+### BASE URL: /api/v1/aulas
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@aulasBaseUrl = {{baseUrl}}/api/v1/aulas
+
+### ================================================================
+### AUTENTICACIÓN PREVIA (necesaria para rutas protegidas)
+### ================================================================
+
+### Login con usuario ADMIN (necesario para crear/editar/eliminar aulas)
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Login con usuario NORMAL (solo lectura)
+# @name loginUser
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Guardar tokens
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@userToken = {{loginUser.response.body.data.accessToken}}
+
+### ================================================================
+### 1. OBTENER TODAS LAS AULAS (GET)
+### ================================================================
+
+### 1.1 Listar todas las aulas (cualquier usuario autenticado)
+GET {{aulasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+
+### 1.2 Listar todas las aulas con admin
+GET {{aulasBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+
+### 1.3 Sin token (debe fallar con 401)
+GET {{aulasBaseUrl}}/
+
+### ================================================================
+### 2. OBTENER AULA POR ID (GET)
+### ================================================================
+
+### 2.1 Obtener aula con ID 1 (admin)
+GET {{aulasBaseUrl}}/1
+Authorization: Bearer {{adminToken}}
+
+### 2.2 Obtener aula con ID 2 (usuario normal)
+GET {{aulasBaseUrl}}/2
+Authorization: Bearer {{userToken}}
+
+### 2.3 Obtener aula con ID inexistente (debe fallar con 404)
+GET {{aulasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+### ================================================================
+### 3. CREAR NUEVA AULA (POST)
+### ================================================================
+### Requiere rol ADMIN
+
+### 3.1 Crear aula exitosamente (admin)
+POST {{aulasBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula 301",
+    "ubicacion": "Edificio Principal, 3er piso",
+    "capacidad": 40,
+    "recursos": "Proyector, Pizarra blanca, Aire acondicionado",
+    "activa": true
+}
+
+### 3.2 Crear aula sin nombre (debe fallar con 400)
+POST {{aulasBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "ubicacion": "Edificio Principal, 3er piso",
+    "capacidad": 40,
+    "recursos": "Proyector"
+}
+
+### 3.3 Crear aula con capacidad inválida (debe fallar con 400)
+POST {{aulasBaseUrl}}/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula Invalida",
+    "ubicacion": "Edificio Principal",
+    "capacidad": 0,
+    "recursos": "Proyector"
+}
+
+### 3.4 Crear aula con usuario normal (debe fallar con 403)
+POST {{aulasBaseUrl}}/
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula 302",
+    "ubicacion": "Edificio Principal, 3er piso",
+    "capacidad": 35,
+    "recursos": "Proyector",
+    "activa": true
+}
+
+### 3.5 Crear aula sin token (debe fallar con 401)
+POST {{aulasBaseUrl}}/
+Content-Type: application/json
+
+{
+    "nombre": "Aula 303",
+    "ubicacion": "Edificio Principal, 3er piso",
+    "capacidad": 30
+}
+
+### ================================================================
+### 4. ACTUALIZAR AULA (PUT)
+### ================================================================
+### Requiere rol ADMIN
+
+### 4.1 Actualizar aula exitosamente
+PUT {{aulasBaseUrl}}/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula 101 - Renovada",
+    "ubicacion": "Edificio Principal, 1er piso - Ala Norte",
+    "capacidad": 35,
+    "recursos": "Proyector 4K, Pizarra digital, Aire acondicionado",
+    "activa": true
+}
+
+### 4.2 Actualizar solo el nombre (parcial)
+PUT {{aulasBaseUrl}}/2
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula 102 - Laboratorio"
+}
+
+### 4.3 Desactivar aula (activa: false)
+PUT {{aulasBaseUrl}}/5
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "activa": false
+}
+
+### 4.4 Actualizar aula inexistente (debe fallar con 404)
+PUT {{aulasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula Inexistente"
+}
+
+### 4.5 Actualizar con usuario normal (debe fallar con 403)
+PUT {{aulasBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+    "nombre": "Aula Hackeada"
+}
+
+### ================================================================
+### 5. ELIMINAR AULA (DELETE)
+### ================================================================
+### Requiere rol ADMIN
+
+### 5.1 Eliminar aula existente (crear una primero y usar su ID)
+### NOTA: Primero creá un aula de prueba y usá su ID
+DELETE {{aulasBaseUrl}}/11
+Authorization: Bearer {{adminToken}}
+
+### 5.2 Eliminar aula inexistente (debe fallar con 404)
+DELETE {{aulasBaseUrl}}/999
+Authorization: Bearer {{adminToken}}
+
+### 5.3 Eliminar aula con usuario normal (debe fallar con 403)
+DELETE {{aulasBaseUrl}}/1
+Authorization: Bearer {{userToken}}
+
+### ================================================================
+### 6. FILTRAR AULAS POR PARÁMETROS (GET con query params)
+### ================================================================
+
+### 6.1 Filtrar aulas activas
+GET {{aulasBaseUrl}}/?activa=true
+Authorization: Bearer {{userToken}}
+
+### 6.2 Filtrar aulas inactivas
+GET {{aulasBaseUrl}}/?activa=false
+Authorization: Bearer {{userToken}}
+
+### 6.3 Filtrar por capacidad mínima
+GET {{aulasBaseUrl}}/?capacidad_min=30
+Authorization: Bearer {{userToken}}
+
+### 6.4 Filtrar por ubicación (búsqueda parcial)
+GET {{aulasBaseUrl}}/?ubicacion=Principal
+Authorization: Bearer {{userToken}}
+
+### 6.5 Filtrar por recursos (que contengan "Proyector")
+GET {{aulasBaseUrl}}/?recursos=Proyector
+Authorization: Bearer {{userToken}}
+
+### 6.6 Combinar múltiples filtros
+GET {{aulasBaseUrl}}/?activa=true&capacidad_min=20&ubicacion=Ciencias
+Authorization: Bearer {{userToken}}
+
+### ================================================================
+### 7. PAGINACIÓN Y ORDENAMIENTO
+### ================================================================
+
+### 7.1 Paginación básica (página 1, 5 items)
+GET {{aulasBaseUrl}}/?page=1&limit=5
+Authorization: Bearer {{userToken}}
+
+### 7.2 Paginación (página 2, 3 items)
+GET {{aulasBaseUrl}}/?page=2&limit=3
+Authorization: Bearer {{userToken}}
+
+### 7.3 Ordenar por capacidad ascendente
+GET {{aulasBaseUrl}}/?sortBy=capacidad&order=ASC
+Authorization: Bearer {{userToken}}
+
+### 7.4 Ordenar por capacidad descendente
+GET {{aulasBaseUrl}}/?sortBy=capacidad&order=DESC
+Authorization: Bearer {{userToken}}
+
+### 7.5 Ordenar por nombre
+GET {{aulasBaseUrl}}/?sortBy=nombre&order=ASC
+Authorization: Bearer {{userToken}}
+
+### 7.6 Paginación + ordenamiento
+GET {{aulasBaseUrl}}/?page=1&limit=5&sortBy=capacidad&order=DESC
+Authorization: Bearer {{userToken}}
+
+### ================================================================
+### 8. VERIFICAR RESPUESTAS ESPERADAS
+### ================================================================
+
+### Respuesta exitosa GET / (200):
+# {
+#   "success": true,
+#   "data": [
+#     { "id": 1, "nombre": "Aula 101", "ubicacion": "...", "capacidad": 30, ... }
+#   ]
+# }
+
+### Respuesta exitosa GET /:id (200):
+# {
+#   "success": true,
+#   "data": { "id": 1, "nombre": "Aula 101", ... }
+# }
+
+### Respuesta exitosa POST / (201):
+# {
+#   "success": true,
+#   "message": "Aula creada correctamente",
+#   "data": { "id": 11, "nombre": "Aula 301", ... }
+# }
+
+### Respuesta exitosa PUT /:id (200):
+# {
+#   "success": true,
+#   "message": "Aula actualizada correctamente",
+#   "data": { "id": 1, "nombre": "Aula 101 - Renovada", ... }
+# }
+
+### Respuesta exitosa DELETE /:id (200):
+# {
+#   "success": true,
+#   "message": "Aula eliminada correctamente"
+# }
+
+### Error 401 (No autenticado):
+# { 
+#   "success": false,
+#   "message": "Token no proporcionado"
+# }
+
+### Error 403 (Sin permisos):
+# {
+#   "success": false,
+#   "message": "No autorizado - Rol insuficiente"
+# }
+
+### Error 404 (No encontrado):
+# {
+#   "success": false,
+#   "message": "Aula no encontrada"
+# }
+
+### Error 400 (Validación):
+# {
+#   "success": false,
+#   "message": "La capacidad debe ser al menos 1 persona"
+# }

@@ -1,0 +1,185 @@
+
+
+.container {
+  padding: 24px;
+  max-width: 1000px;
+  margin: 24px auto;
+  background: #2a2b38;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: #d3d3d3;
+  width: 90%;
+}
+
+.pageHeader {
+  margin-bottom: 24px;
+  border-bottom: 2px solid #1f2029;
+  padding-bottom: 16px;
+}
+
+h1 {
+  margin: 0 0 12px 0;
+  font-size: 1.75rem;
+  color: #ffeba7;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+p {
+  margin: 0;
+  color: #d3d3d3;
+  font-size: 0.95rem;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid #3a3b4a;
+  border-radius: 8px;
+  background: #1f2029;
+}
+
+.filterItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.filterItem label {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #ffeba7;
+}
+
+.filterItem select,
+.filterItem input {
+  padding: 10px 12px;
+  border: 1px solid #3a3b4a;
+  border-radius: 6px;
+  background: #1f2029;
+  font-size: 0.95rem;
+  color: #d3d3d3;
+  transition: all 0.3s ease;
+}
+
+.filterItem select:focus,
+.filterItem input:focus {
+  outline: none;
+  border-color: #ffeba7;
+  box-shadow: 0 0 8px rgba(255, 235, 167, 0.2);
+}
+
+.filterItem select::placeholder,
+.filterItem input::placeholder {
+  color: #888;
+}
+
+.filterActions {
+  display: flex;
+  align-items: flex-end;
+}
+
+.filterButton {
+  padding: 0.9em 1.5em;
+  border: none;
+  border-radius: 6px;
+  background-color: #ffeba7;
+  color: #5e6681;
+  font-weight: 700;
+  font-size: 1em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 24px 0 rgba(255, 235, 167, 0.2);
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+  width: fit-content;
+}
+
+.filterButton:hover {
+  background-color: #5e6681;
+  color: #ffeba7;
+  box-shadow: 0 12px 32px 0 rgba(16, 39, 112, 0.3);
+  transform: translateY(-3px);
+}
+
+.verDetalleBtn {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #ffeba7;
+  color: #5e6681;
+  font-weight: 700;
+  font-size: 1em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 8px 24px 0 rgba(255, 235, 167, 0.2);
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+.verDetalleBtn:hover {
+  background-color: #5e6681;
+  color: #f2c225;
+  box-shadow: 0 12px 32px 0 rgba(16, 39, 112, 0.3);
+  transform: translateY(-3px);
+}
+
+.summary {
+  margin-bottom: 16px;
+  font-weight: 700;
+  color: #ffeba7;
+  font-size: 0.95rem;
+}
+
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.reservasTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.reservasTable th,
+.reservasTable td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #3a3b4a;
+  color: #d3d3d3;
+}
+
+.reservasTable th {
+  background: #1f2029;
+  font-weight: 700;
+  color: #ffeba7;
+}
+
+.reservasTable tr:hover {
+  background: #3a3b4a;
+  transition: background 0.2s ease;
+}
+
+.message,
+.errorMessage {
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.message {
+  background: #1f2029;
+  color: #ffeba7;
+  border: 1px solid #ffeba7;
+}
+
+.errorMessage {
+  background: #3c2c2c;
+  color: #ff9999;
+  border: 1px solid #ff9999;
+}

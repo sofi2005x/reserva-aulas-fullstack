@@ -1,0 +1,33 @@
+/* layouts/MainLayout.module.css */
+
+.layout {
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(135deg, #2a2b3a 0%, #1f2029 100%);
+}
+
+/* Clase base para contenido normal - AHORA OCUPA 100% */
+.mainContent {
+    width: 100%;
+    padding: 2rem;
+    animation: fadeIn 0.3s ease;
+    box-sizing: border-box;  /* Para que el padding no desborde */
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .mainContent {
+        padding: 1rem;
+    }
+}

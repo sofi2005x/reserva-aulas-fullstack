@@ -1,0 +1,63 @@
+### ================================================================
+### CRUD DE USUARIOS
+### BASE URL: /api/v1/usuarios
+### ================================================================
+
+@baseUrl = http://localhost:3000
+@usuariosBaseUrl = {{baseUrl}}/api/v1/usuarios
+
+### ================================================================
+### IDs CONOCIDOS DE KEYCLOAK
+### ================================================================
+### Usuario normal: 08bcf2f2-6cc4-4036-b436-c0b71e40818a
+### Usuario admin:  3513b931-bff3-4190-8781-c242c30314e2
+### ================================================================
+
+### ================================================================
+### AUTENTICACIÓN PREVIA (solo admin puede acceder)
+### ================================================================
+
+### Login con usuario ADMIN
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Login con usuario NORMAL (para probar autorización)
+# @name loginUser
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+    "email": "user_dos_uno@gmail.com",
+    "password": "clave1234"
+}
+
+### Guardar tokens
+@adminToken = {{loginAdmin.response.body.data.accessToken}}
+@userToken = {{loginUser.response.body.data.accessToken}}
+
+
+### ================================================================
+### 2. OBTENER USUARIO POR ID (GET /:id)
+### ================================================================
+
+### 2.1 Obtener usuario normal (ID conocido)
+GET {{usuariosBaseUrl}}/08bcf2f2-6cc4-4036-b436-c0b71e40818a
+Authorization: Bearer {{adminToken}}
+
+### 2.2 Obtener usuario admin (ID conocido)
+GET {{usuariosBaseUrl}}/3513b931-bff3-4190-8781-c242c30314e2
+Authorization: Bearer {{adminToken}}
+
+### 2.3 Obtener usuario con ID inexistente (debe fallar con 404)
+GET {{usuariosBaseUrl}}/99999999-9999-9999-9999-999999999999
+Authorization: Bearer {{adminToken}}
+
+### 2.4 Obtener usuario con usuario normal (debe fallar con 403)
+GET {{usuariosBaseUrl}}/08bcf2f2-6cc4-4036-b436-c0b71e40818a
+Authorization: Bearer {{userToken}}
